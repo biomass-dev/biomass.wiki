@@ -3,13 +3,18 @@
 ### biomass.optimize
 
 ```python
-def optimize(model, start, end=None, options=None):
+def optimize(
+    model: ModelObject,
+    start: int,
+    end: Optional[int] = None,
+    options: Optional[dict] = None,
+) -> None:
     """
     Run GA for parameter estimation.
 
     Paremters
     ---------
-    model : BioMassModel
+    model : ModelObject
         Model for parameter estimation.
 
     start : int
@@ -18,7 +23,7 @@ def optimize(model, start, end=None, options=None):
     end : int, optional
         When `end` is specified, parameter sets from `start` to `end` will be estimated.
 
-    options: dict, optional
+    options : dict, optional
         popsize : int (default: 5)
             A multiplier for setting the total population size.
             The population has popsize * len(search_param) individuals.
@@ -26,14 +31,18 @@ def optimize(model, start, end=None, options=None):
         max_generation : int (default: 10000)
             Stop optimization if Generation > max_generation.
 
+        initial_threshold : float (default: 1e12)
+            Threshold on objective function value used to generate initial population.
+            Default value is 1e12 (numerically solvable).
+
         allowable_error : float (default: 0.0)
             Stop optimization if Best Fitness <= allowable_error.
 
         local_search_method : str (default: 'mutation')
             Method used in local search. Should be one of
-            - 'mutation' : NDM/MGG
-            - 'Powell' : Modified Powell method
-            - 'DE' : Differential Evolution (strategy: best2bin)
+            * 'mutation' : NDM/MGG
+            * 'Powell' : Modified Powell method
+            * 'DE' : Differential Evolution (strategy: best2bin)
 
         n_children : int (default: 200)
             (method='mutation') The number of children generated in NDM/MGG.
@@ -63,7 +72,6 @@ def optimize(model, start, end=None, options=None):
                 'allowable_error': 0.5
             }
         )
-
     """
     ...
 ```
@@ -71,13 +79,18 @@ def optimize(model, start, end=None, options=None):
 ### biomass.optimize_continue
 
 ```python
-def optimize_continue(model, start, end=None, options=None):
+def optimize_continue(
+    model: ModelObject,
+    start: int,
+    end: Optional[int] = None,
+    options: Optional[dict] = None,
+) -> None:
     """
     Continue running GA from where you stopped in the last parameter search.
 
     Paremters
     ---------
-    model : BioMassModel
+    model : ModelObject
         Model for parameter estimation.
 
     start : int
@@ -86,7 +99,7 @@ def optimize_continue(model, start, end=None, options=None):
     end : int, optional
         When `end` is specified, parameter sets from `start` to `end` will be estimated.
 
-    options: dict, optional
+    options : dict, optional
         popsize : int (default: 5)
             A multiplier for setting the total population size.
             The population has popsize * len(search_param) individuals.
@@ -94,14 +107,18 @@ def optimize_continue(model, start, end=None, options=None):
         max_generation : int (default: 15000)
             Stop optimization if Generation > max_generation.
 
+        initial_threshold : float (default: 1e12)
+            Threshold on objective function value used to generate initial population.
+            Default value is 1e12 (numerically solvable).
+
         allowable_error : float (default: 0.0)
             Stop optimization if Best Fitness <= allowable_error.
 
         local_search_method : str (default: 'mutation')
             Method used in local search. Should be one of
-            - 'mutation' : NDM/MGG
-            - 'Powell' : Modified Powell method
-            - 'DE' : Differential Evolution (strategy: best2bin)
+            * 'mutation' : NDM/MGG
+            * 'Powell' : Modified Powell method
+            * 'DE' : Differential Evolution (strategy: best2bin)
 
         n_children : int (default: 200)
             (method='mutation') The number of children generated in NDM/MGG.
@@ -142,65 +159,70 @@ def optimize_continue(model, start, end=None, options=None):
 ### biomass.run_simulation
 
 ```python
-def run_simulation(model, viz_type, show_all=False, stdev=False,
-                   save_format="pdf", param_range=None):
+def run_simulation(
+    model: ModelObject,
+    viz_type: str,
+    show_all: bool = False,
+    stdev: bool = False,
+    save_format: str = "pdf",
+    param_range: Optional[dict] = None,
+) -> None:
     """
     Simulate ODE model with estimated parameter values.
 
-        Parameters
-        ----------
-        model : BioMassModel
-            Model for simulation.
+    Parameters
+    ----------
+    model : ModelObject
+        Model for simulation.
 
-        viz_type : str
-            * 'average':
-                The average of simulation results with parameter sets in "out/".
-            * 'best':
-                The best simulation result in "out/", simulation with
-                "best_fit_param".
-            * 'original':
-                Simulation with the default parameters and initial values
-                defined in "set_model.py".
-            * 'n(=1,2,...)':
-                Use the parameter set in "out/n/".
-            * 'experiment'
-                Draw the experimental data written in observable.py without
-                simulation results.
+    viz_type : str
+        * 'average':
+            The average of simulation results with parameter sets in "out/".
+        * 'best':
+            The best simulation result in "out/", simulation with
+            "best_fit_param".
+        * 'original':
+            Simulation with the default parameters and initial values
+            defined in "set_model.py".
+        * 'n(=1,2,...)':
+            Use the parameter set in "out/n/".
+        * 'experiment'
+            Draw the experimental data written in observable.py without
+            simulation results.
 
-        show_all : bool
-            Whether to show all simulation results.
+    show_all : bool
+        Whether to show all simulation results.
 
-        stdev : bool
-            If True, the standard deviation of simulated values will be shown
-            (only available for 'average' visualization type).
+    stdev : bool
+        If True, the standard deviation of simulated values will be shown
+        (only available for 'average' visualization type).
 
-        save_format : str (default: "pdf")
-            Either "png" or "pdf", indicating whether to save figures
-            as png or pdf format.
+    save_format : str (default: "pdf")
+        Either "png" or "pdf", indicating whether to save figures
+        as png or pdf format.
 
-        param_range : dict, optional
-            orientation : str (default: 'portrait')
-                Either 'portrait' or 'landscape'.
+    param_range : dict, optional
+        orientation : str (default: 'portrait')
+            Either 'portrait' or 'landscape'.
 
-            distribution : str (default: 'boxenplot')
-                Either 'boxplot' or 'boxenplot'.
+        distribution : str (default: 'boxenplot')
+            Either 'boxplot' or 'boxenplot'.
 
-            scatter : bool (default: False)
-                If True, draw a stripplot.
+        scatter : bool (default: False)
+            If True, draw a stripplot.
 
-        Example
-        -------
-        >>> from biomass.models import Nakakuki_Cell_2010
-        >>> from biomass import run_simulation
-        >>> model = Nakakuki_Cell_2010.create()
-        >>> run_simulation(
-                model,
-                viz_type='average',
-                show_all=False,
-                stdev=True,
-                save_format="png",
-            )
-
+    Example
+    -------
+    >>> from biomass.models import Nakakuki_Cell_2010
+    >>> from biomass import run_simulation
+    >>> model = Nakakuki_Cell_2010.create()
+    >>> run_simulation(
+            model,
+            viz_type='average',
+            show_all=False,
+            stdev=True,
+            save_format="png",
+        )
     """
     ...
 ```
@@ -208,8 +230,14 @@ def run_simulation(model, viz_type, show_all=False, stdev=False,
 ### biomass.run_analysis
 
 ```python
-def run_analysis(model, target, metric="integral", style="barplot",
-                 excluded_params=[], options=None):
+def run_analysis(
+    model: ModelObject,
+    target: str,
+    metric: str = "integral",
+    style: str = "barplot",
+    save_format: str = "pdf",
+    options: Optional[dict] = None,
+) -> None:
     """
     Perform sensitivity analysis to identify critical parameters, species or
     reactions in the complex biological network.
@@ -220,31 +248,41 @@ def run_analysis(model, target, metric="integral", style="barplot",
 
     Paremters
     ---------
-    model : BioMassModel
+    model : ModelObject
         Model for sensitivity analysis.
 
     target : str
-        - 'reaction'
-        - 'initial_condition'
-        - 'parameter'
+        * 'reaction'
+        * 'initial_condition'
+        * 'parameter'
 
     metric : str (default: 'integral')
-        - 'maximum' : The maximum value.
-        - 'minimum' : The minimum value.
-        - 'argmax' : The time to reach the maximum value.
-        - 'argmin' : The time to reach the minimum value.
-        - 'timepoint' : The simulated value at the time point set via options['timepoint'].
-        - 'duration' :  The time it takes to decline below the threshold set via options['duration'].
-        - 'integral' : The integral of concentration over the observation time.
+        * 'maximum' : The maximum value.
+        * 'minimum' : The minimum value.
+        * 'argmax' : The time to reach the maximum value.
+        * 'argmin' : The time to reach the minimum value.
+        * 'timepoint' : The simulated value at the time point set via options['timepoint'].
+        * 'duration' :  The time it takes to decline below the threshold set via options['duration'].
+        * 'integral' : The integral of concentration over the observation time.
 
     style : str (default: 'barplot')
-        - 'barplot'
-        - 'heatmap'
+        * 'barplot'
+        * 'heatmap'
 
-    excluded_params : list of strings
-        For parameter sensitivity analysis.
+    save_format : str (default: "pdf")
+        Either "png" or "pdf", indicating whether to save figures
+        as png or pdf format.
 
-    options: dict, optional
+    options : dict, optional
+        show_indices : bool (default: True)
+            (target == 'reaction') Set to True to put reaction index on each bar.
+
+        excluded_params : list of strings
+            (target == 'parameter') List of parameters which are not used for analysis.
+
+        excluded_initials : list of strings
+            (target == 'initial_condition') List of species which are not used for analysis.
+
         timepoint : int (default: model.sim.t[-1])
             (metric=='timepoint') Which timepoint to use.
 
@@ -261,9 +299,11 @@ def run_analysis(model, target, metric="integral", style="barplot",
     >>> run_analysis(
             model,
             target='parameter',
-            excluded_params=[
-                'a', 'Vn', 'Vc', 'Ligand', 'EGF', 'HRG', 'no_ligand'
-            ]
+            options = {
+                'excluded_params': [
+                    'a', 'Vn', 'Vc', 'Ligand', 'EGF', 'HRG', 'no_ligand'
+                ]
+            }
         )
 
     2. Initial condition
@@ -277,7 +317,6 @@ def run_analysis(model, target, metric="integral", style="barplot",
             model,
             target='reaction',
         )
-
     """
     ...
 ```
