@@ -1,5 +1,3 @@
-## Core functions
-
 ### biomass.optimize
 
 ```python
